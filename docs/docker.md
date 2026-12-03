@@ -13,6 +13,12 @@ The `latest` image comes from the `master` branch, and the `develop` image comes
 
 Before the build publishes an image, [Trivy](https://trivy.dev) scans it for known vulnerabilities that have a fix. If the image has a critical vulnerability, the build does not publish it. Trivy also scans both images again in the middle of each week. So if a vulnerability becomes known after a build, this scan finds it before the next weekly build.
 
+Each image also has an SBOM (software bill of materials), a list of all the packages in the image and their versions. Each image also has a provenance attestation, a record of how and from which commit the image was built. Both are stored in the registry with the image, for `amd64` and for `arm64`. Tools such as Docker Scout can read them. To see the SBOM, use this command:
+
+```bash
+docker buildx imagetools inspect tronyx/set-stereo-default --format '{{json .SBOM}}'
+```
+
 ## ▶️ Running it
 
 ```bash

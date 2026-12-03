@@ -8,6 +8,12 @@ The project doesn't use version numbers. Each entry is one merge into `master`, 
 
 Nothing yet.
 
+## 2026-12-03 · [#39](https://github.com/tronyx/Set-Stereo-Default/pull/39)
+
+### Added
+
+- The Docker images now have an SBOM (software bill of materials), a list of all the packages in the image and their versions. They also have a provenance attestation, a record of how the image was built. Both are stored in the registry with each image, for `amd64` and for `arm64`. Before the build finishes, it makes sure that both registries have them. See [Docker](docs/docker.md).
+
 ## 2026-11-20 · [#36](https://github.com/tronyx/Set-Stereo-Default/pull/36)
 
 ### Project
