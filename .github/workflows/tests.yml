@@ -446,13 +446,17 @@ jobs:
           password: ${{ github.token }}
       # One build with two outputs: loaded into Docker as $IMAGE for the steps
       # below, and (when publishing) pushed by digest. No cache, and a fresh
-      # pull of alpine, so every build gets the newest Alpine packages.
+      # pull of alpine, so every build gets the newest Alpine packages. The
+      # pushed image carries an SBOM and a provenance attestation (the loaded
+      # copy doesn't need them).
       - id: build
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           pull: true
           no-cache: true
+          sbom: true
+          provenance: mode=max
           labels: org.opencontainers.image.revision=${{ github.sha }}
           outputs: |
             type=docker,name=${{ env.IMAGE }}
@@ -651,6 +655,20 @@ jobs:
               --annotation "index:org.opencontainers.image.licenses=MIT" \
               "${digests[@]/#/$repo@sha256:}"
             docker buildx imagetools inspect "$repo:$TAG"
+          done
+      # Each tag must carry the SBOM and the provenance for both platforms.
+      - name: Check the SBOM and provenance
+        env:
+          TAG: ${{ github.ref_name == 'master' && 'latest' || 'develop' }}
+        run: |
+          for repo in tronyx/set-stereo-default ghcr.io/tronyx/set-stereo-default; do
+            docker buildx imagetools inspect "$repo:$TAG" --format '{{json .SBOM}}' \
+              | jq -e '(keys | sort) == ["linux/amd64", "linux/arm64"] and all(.[]; (.SPDX.packages | length) > 0)' >/dev/null \
+              || { echo "::error::$repo:$TAG has no SBOM for both platforms"; exit 1; }
+            docker buildx imagetools inspect "$repo:$TAG" --format '{{json .Provenance}}' \
+              | jq -e '(keys | sort) == ["linux/amd64", "linux/arm64"] and all(.[]; .SLSA != null)' >/dev/null \
+              || { echo "::error::$repo:$TAG has no provenance for both platforms"; exit 1; }
+            echo "$repo:$TAG: SBOM and provenance for linux/amd64 and linux/arm64"
           done
 
   # The weekly run only tests and rebuilds develop. Once all of it has passed,
