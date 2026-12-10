@@ -345,7 +345,8 @@ jobs:
           test -n "$url" || { echo "No ffmpeg release build found"; exit 1; }
           echo "Using $url"
           curl -sSLf --retry 5 --retry-delay 15 -o ffmpeg.zip "$url"
-          unzip -q ffmpeg.zip
+          # Windows' own tar, as for the .7z below: runner images since 20261207 have no unzip.
+          /c/Windows/System32/tar.exe -xf ffmpeg.zip
           bin=$(find "$tools" -maxdepth 3 -type f -name ffmpeg.exe -path '*/bin/*' | head -n 1)
           test -n "$bin" || { echo "No ffmpeg in the download"; exit 1; }
           cygpath -w "$(dirname "$bin")" >> "$GITHUB_PATH"
