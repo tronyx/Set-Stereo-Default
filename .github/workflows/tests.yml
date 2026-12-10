@@ -10,6 +10,11 @@ on:
   schedule:
     - cron: "0 6 * * 1"
   workflow_dispatch:
+    inputs:
+      rebuild_latest:
+        description: On develop, rebuild latest from master once this run has passed
+        type: boolean
+        default: false
 
 # Every job can only read the repository, except the four that need more:
 # coverage-badge (writes the badges branch), docker and publish (push the
@@ -690,10 +695,12 @@ jobs:
   # this starts the workflow on master, from master's own copy of this file,
   # so "latest" is rebuilt and retested too. Nothing is pushed to master: a
   # started run needs no commit. If develop's run fails, latest waits a week.
+  # The midweek scan (scan.yml) starts a run on develop with rebuild_latest
+  # for the same chain.
   rebuild-latest:
     name: Rebuild latest from master
     needs: publish
-    if: github.event_name == 'schedule' && github.ref_name == 'develop'
+    if: github.ref_name == 'develop' && (github.event_name == 'schedule' || inputs.rebuild_latest)
     runs-on: ubuntu-latest
     permissions:
       actions: write

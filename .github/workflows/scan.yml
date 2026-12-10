@@ -2,8 +2,9 @@ name: Scan
 
 # Rescans the published Docker images for known vulnerabilities midweek,
 # between the Monday rebuilds (see tests.yml), so one found after an image was
-# built shows up without waiting for its next rebuild. GitHub only runs this on
-# the default branch, develop; it scans both images from there.
+# built shows up without waiting for its next rebuild, and an image with a
+# fixable high or critical one is rebuilt then (see the rebuild job). GitHub
+# only runs this on the default branch, develop; it scans both images from there.
 on:
   schedule:
     - cron: "23 6 * * 4"
@@ -54,7 +55,57 @@ jobs:
           category: trivy-${{ matrix.arch }}
           ref: refs/heads/${{ matrix.tag == 'latest' && 'master' || 'develop' }}
           sha: ${{ steps.commit.outputs.sha }}
+      # An artifact, since the four scans can't share a job output.
+      - name: Check for fixable high or critical vulnerabilities
+        id: severe
+        env:
+          MARK: ${{ runner.temp }}/rebuild/${{ matrix.tag }}-${{ matrix.arch }}
+        run: |
+          count=$(jq '[.Results[]?.Vulnerabilities[]? | select(.Severity == "HIGH" or .Severity == "CRITICAL")] | length' \
+            "$RUNNER_TEMP/trivy.json")
+          echo "Fixable high or critical vulnerabilities: $count"
+          if [ "$count" -gt 0 ]; then
+            mkdir -p "$(dirname "$MARK")" && touch "$MARK"
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.severe.outputs.found == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: rebuild-${{ matrix.tag }}-${{ matrix.arch }}
+          path: ${{ runner.temp }}/rebuild/*
+          retention-days: 1
       - name: Fail on fixable critical vulnerabilities
         run: |
           docker run --rm -v "$RUNNER_TEMP:/out" "$TRIVY" convert --quiet --format table \
             --severity CRITICAL --exit-code 1 /out/trivy.json
+
+  # Alpine has the fixes already (the scan only lists vulnerabilities that have
+  # one), so a rebuild picks them up. develop is rebuilt first, and latest
+  # only once develop's run has passed, as on Mondays. Also runs when a scan
+  # failed on a critical vulnerability.
+  rebuild:
+    name: Rebuild the images that have fixes
+    needs: scan
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Start the rebuilds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          names=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '.artifacts[].name')
+          develop=false
+          latest=false
+          if grep -q '^rebuild-develop-' <<< "$names"; then develop=true; fi
+          if grep -q '^rebuild-latest-' <<< "$names"; then latest=true; fi
+          if [ "$develop" = true ]; then
+            echo "Rebuilding develop (then latest: $latest)"
+            gh workflow run tests.yml --repo "$GITHUB_REPOSITORY" --ref develop -f rebuild_latest="$latest"
+          elif [ "$latest" = true ]; then
+            echo "Rebuilding latest"
+            gh workflow run tests.yml --repo "$GITHUB_REPOSITORY" --ref master
+          else
+            echo "No fixable high or critical vulnerabilities, so nothing to rebuild"
+          fi
