@@ -6,6 +6,10 @@ The project doesn't use version numbers. Each entry is one merge into `master`, 
 
 ## Unreleased
 
+Nothing yet.
+
+## 2026-12-10 · [#40](https://github.com/tronyx/Set-Stereo-Default/pull/40)
+
 ### Project
 
 - When the midweek scan finds a high or critical vulnerability that has a fix in a published image, it now starts a new build of that image. Before, the fix waited for the Monday build. As on Mondays, `develop` is built first, and `latest` only after `develop` passes all the tests. See [Docker](docs/docker.md).
