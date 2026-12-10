@@ -11,7 +11,7 @@ The image contains the script, Python, ffmpeg, MKVToolNix, and tqdm. So you do n
 
 The `latest` image comes from the `master` branch, and the `develop` image comes from the `develop` branch. Each week, a new build of both images gets the new security fixes for Alpine, the Linux system in the image. The weekly build makes `develop` first. It makes `latest` only after `develop` passes all the tests.
 
-Before the build publishes an image, [Trivy](https://trivy.dev) scans it for known vulnerabilities that have a fix. If the image has a critical vulnerability, the build does not publish it. Trivy also scans both images again in the middle of each week. So if a vulnerability becomes known after a build, this scan finds it before the next weekly build.
+Before the build publishes an image, [Trivy](https://trivy.dev) scans it for known vulnerabilities that have a fix. If the image has a critical vulnerability, the build does not publish it. Trivy also scans both images again in the middle of each week. So if a vulnerability becomes known after a build, this scan finds it before the next weekly build. If the scan finds a high or critical vulnerability that has a fix, a new build of that image starts at once. This build also makes `develop` first, and `latest` only after `develop` passes all the tests.
 
 Each image also has an SBOM (software bill of materials), a list of all the packages in the image and their versions. Each image also has a provenance attestation, a record of how and from which commit the image was built. Both are stored in the registry with the image, for `amd64` and for `arm64`. Tools such as Docker Scout can read them. To see the SBOM, use this command:
 
