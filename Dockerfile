@@ -6,7 +6,7 @@
 # Alpine, because Debian's ffmpeg package pulls in about 600 MB of graphics
 # libraries (LLVM, Mesa) the script never uses: this image is about 310 MB,
 # against about 890 MB on debian:13-slim.
-FROM alpine:3.24
+FROM alpine:3.25
 
 LABEL org.opencontainers.image.title="set-stereo-default" \
       org.opencontainers.image.description="Make the stereo audio track play by default, across your whole video library." \
