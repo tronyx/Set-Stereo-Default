@@ -8,6 +8,12 @@ The project doesn't use version numbers. Each entry is one merge into `master`, 
 
 Nothing yet.
 
+## 2026-12-14 · [#42](https://github.com/tronyx/Set-Stereo-Default/pull/42)
+
+### Changed
+
+- The Docker image now uses Alpine 3.25 (before, 3.24). With it come ffmpeg 9.1 (before, 8.1.4) and MKVToolNix 104.0 (before, 99.0). Python stays at 3.14. All the tests pass with these versions.
+
 ## 2026-12-10 · [#40](https://github.com/tronyx/Set-Stereo-Default/pull/40)
 
 ### Project

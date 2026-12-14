@@ -1113,7 +1113,7 @@ def _mp4_default_note(plan: Plan, was: Stream, now: Stream) -> Note | None:
 
     When no subtitle track has the flag, ffmpeg's MP4 muxer gives it to the
     first one, whatever the original said, and likewise for video; ffmpeg
-    4.4 to 9.0 all do. The remux is still used, since ffmpeg can't write
+    4.4 to 9.1 all do. The remux is still used, since ffmpeg can't write
     the file any other way, but a player that starts default subtitles by
     itself may now show ones it didn't before, so the user is told. ffmpeg
     hasn't been seen to clear the flag, but if it does, that's said too.

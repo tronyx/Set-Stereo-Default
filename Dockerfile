@@ -6,14 +6,14 @@
 # Alpine, because Debian's ffmpeg package pulls in about 600 MB of graphics
 # libraries (LLVM, Mesa) the script never uses: this image is about 310 MB,
 # against about 890 MB on debian:13-slim.
-FROM alpine:3.24
+FROM alpine:3.25
 
 LABEL org.opencontainers.image.title="set-stereo-default" \
       org.opencontainers.image.description="Make the stereo audio track play by default, across your whole video library." \
       org.opencontainers.image.source="https://github.com/tronyx/Set-Stereo-Default" \
       org.opencontainers.image.licenses="MIT"
 
-# apk upgrade updates the packages alpine:3.24 itself comes with (zlib, musl,
+# apk upgrade updates the packages the alpine image itself comes with (zlib, musl,
 # OpenSSL, ...), which apk add leaves as they were, so each build, the weekly
 # one too, has their security fixes without waiting for a new alpine image.
 RUN apk upgrade --no-cache && apk add --no-cache ffmpeg mkvtoolnix python3 py3-tqdm
